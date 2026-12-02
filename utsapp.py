@@ -4,7 +4,7 @@ import io
 import matplotlib.pyplot as plt
 from datetime import timedelta, datetime
 
-# --- 1. SETTINGS & VISIBILITY ---
+# --- 1. SETTINGS & ADAPTIVE THEME (DARK & LIGHT MODE COMPATIBLE) ---
 st.set_page_config(
     page_title="UTS Analysis Tool",
     page_icon="⚖️",
@@ -20,25 +20,19 @@ st.markdown("""
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    /* Main container spacing */
     .block-container {
         padding-top: 1.5rem;
         padding-bottom: 4.5rem;
     }
 
-    /* Sidebar Polish */
-    [data-testid="stSidebar"] {
-        background-color: #f8faf9;
-        border-right: 1px solid #e2e8e4;
-    }
-
-    /* Hero Banner */
+    /* Hero Banner - Deep Emerald works cleanly in both Light & Dark modes */
     .hero-banner {
-        background: linear-gradient(135deg, #004d25 0%, #006B33 60%, #0a8746 100%);
-        color: white;
+        background: linear-gradient(135deg, #064e3b 0%, #047857 65%, #059669 100%);
+        color: #ffffff;
         padding: 24px 28px;
         border-radius: 14px;
-        box-shadow: 0 6px 20px rgba(0, 107, 51, 0.15);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
         margin-bottom: 24px;
         display: flex;
         flex-wrap: wrap;
@@ -51,11 +45,11 @@ st.markdown("""
         font-weight: 700;
         margin: 0;
         letter-spacing: -0.02em;
-        color: #ffffff;
+        color: #ffffff !important;
     }
     .hero-subtitle {
         font-size: 0.92rem;
-        color: #d4eddf;
+        color: #d1fae5 !important;
         margin: 4px 0 0 0;
     }
     .hero-badges {
@@ -64,113 +58,128 @@ st.markdown("""
         gap: 10px;
     }
     .badge-pill {
-        background-color: rgba(255, 255, 255, 0.14);
-        backdrop-filter: blur(6px);
+        background-color: rgba(0, 0, 0, 0.22);
         border: 1px solid rgba(255, 255, 255, 0.25);
-        color: #ffffff;
-        padding: 8px 14px;
+        color: #ffffff !important;
+        padding: 7px 14px;
         border-radius: 999px;
         font-size: 0.85rem;
         font-weight: 500;
     }
 
-    /* Metric Cards */
+    /* Theme-Adaptive KPI Metric Cards */
     div[data-testid="stMetric"] {
-        background-color: #ffffff;
-        border: 1px solid #e5e9e7;
-        border-top: 4px solid #006B33;
+        background-color: var(--secondary-background-color);
+        border: 1px solid rgba(128, 128, 128, 0.22);
+        border-top: 4px solid #10b981;
         padding: 18px 20px;
         border-radius: 12px;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
         transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     div[data-testid="stMetric"]:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
     }
-    /* Highlight middle metric (Flagged Transactions) in crimson */
+    /* Flagged Transactions Card Accent */
     div[data-testid="column"]:nth-of-type(2) div[data-testid="stMetric"] {
-        border-top-color: #dc2626;
+        border-top-color: #ef4444;
     }
-    /* Highlight third metric (Reconciled Revenue) in teal-blue */
+    /* Reconciled Revenue Card Accent */
     div[data-testid="column"]:nth-of-type(3) div[data-testid="stMetric"] {
-        border-top-color: #0284c7;
+        border-top-color: #0ea5e9;
     }
     [data-testid="stMetricLabel"] {
-        color: #526058 !important;
-        font-size: 0.85rem !important;
+        color: var(--text-color) !important;
+        opacity: 0.78;
+        font-size: 0.82rem !important;
         font-weight: 600 !important;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.05em;
     }
     [data-testid="stMetricValue"] {
-        color: #111827 !important;
+        color: var(--text-color) !important;
         font-size: 1.85rem !important;
         font-weight: 700 !important;
     }
 
-    /* Section Card Wrapper */
+    /* Section Header */
     .section-header {
-        font-size: 1.15rem;
+        font-size: 1.1rem;
         font-weight: 600;
-        color: #1f2937;
-        margin-bottom: 12px;
-        padding-bottom: 6px;
-        border-bottom: 2px solid #eef2f0;
+        color: var(--text-color);
+        margin-bottom: 14px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(128, 128, 128, 0.25);
     }
 
-    /* Empty State Card */
+    /* Adaptive Empty State Card */
     .empty-state {
-        background-color: #f8faf9;
-        border: 2px dashed #b7d4c3;
+        background-color: var(--secondary-background-color);
+        border: 1.5px dashed rgba(16, 185, 129, 0.45);
         border-radius: 14px;
         padding: 48px 24px;
         text-align: center;
-        color: #374151;
+        color: var(--text-color);
         margin-top: 12px;
     }
+    .empty-state h3 {
+        color: #10b981 !important;
+        margin-top: 0;
+        font-weight: 600;
+    }
+    .empty-state p {
+        color: var(--text-color);
+        opacity: 0.8;
+        max-width: 520px;
+        margin: 8px auto 0 auto;
+        line-height: 1.55;
+    }
 
-    /* Tabs Styling */
+    /* Adaptive Tabs */
     .stTabs [data-baseweb="tab-list"] {
-        gap: 8px;
-        background-color: #f3f6f4;
+        gap: 6px;
+        background-color: var(--secondary-background-color);
         padding: 6px;
         border-radius: 10px;
+        border: 1px solid rgba(128, 128, 128, 0.18);
     }
     .stTabs [data-baseweb="tab"] {
         border-radius: 8px;
         padding: 8px 16px;
         font-weight: 500;
+        color: var(--text-color);
     }
     .stTabs [aria-selected="true"] {
-        background-color: #ffffff !important;
-        color: #006B33 !important;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        background-color: rgba(16, 185, 129, 0.16) !important;
+        color: #10b981 !important;
+        font-weight: 600 !important;
     }
 
-    /* Download Button */
+    /* Primary Download Button */
     .stDownloadButton > button {
-        background-color: #006B33;
-        color: white;
-        border: none;
+        background-color: #059669;
+        color: #ffffff !important;
+        border: 1px solid rgba(16, 185, 129, 0.4);
         border-radius: 8px;
         padding: 0.5rem 1.2rem;
         font-weight: 600;
     }
     .stDownloadButton > button:hover {
-        background-color: #005227;
-        color: white;
+        background-color: #047857;
+        border-color: #10b981;
     }
 
-    /* Footer */
+    /* Adaptive Footer */
     footer {visibility: hidden;}
     .footer {
         position: fixed; left: 0; bottom: 0; width: 100%;
-        background-color: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(4px);
-        color: #6b7280; text-align: center;
+        background-color: var(--background-color);
+        color: var(--text-color);
+        opacity: 0.85;
+        text-align: center;
         padding: 10px; font-size: 0.82rem;
-        border-top: 1px solid #e5e7eb;
+        border-top: 1px solid rgba(128, 128, 128, 0.2);
         z-index: 999;
     }
     </style>
@@ -332,9 +341,24 @@ def run_analysis(raw_df: pd.DataFrame) -> pd.DataFrame:
     return df.sort_index()
 
 
-# --- 3. UI & ANALYTICS ---
+# --- 3. HELPER FOR THEME-SAFE CHARTS ---
+def style_adaptive_axis(ax, fig):
+    """Applies transparent backgrounds and neutral slate text/ticks legible in both Dark and Light modes."""
+    fig.patch.set_alpha(0.0)
+    ax.patch.set_alpha(0.0)
+    neutral_ink = "#8e9ba8"
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+    ax.spines['left'].set_color(neutral_ink)
+    ax.spines['bottom'].set_color(neutral_ink)
+    ax.tick_params(colors=neutral_ink, labelsize=9)
+    ax.xaxis.label.set_color(neutral_ink)
+    ax.yaxis.label.set_color(neutral_ink)
+    ax.title.set_color(neutral_ink)
+    ax.grid(axis='y', linestyle='--', alpha=0.22, color=neutral_ink)
 
-# Sidebar Header & Upload
+
+# --- 4. UI & ANALYTICS ---
 with st.sidebar:
     st.markdown("### ⚖️ UTS Control Panel")
     st.caption("Revenue Assurance & Toll Audit")
@@ -349,7 +373,7 @@ if uploaded_file:
     
     df = st.session_state.main_df
     
-    # --- HERO BANNER (Title, Station & Period) ---
+    # --- HERO BANNER ---
     plazas = [p for p in df['Station'].unique() if pd.notna(p)] if 'Station' in df.columns else []
     plaza_text = ", ".join(map(str, plazas)) if plazas else "Station Not Specified"
     
@@ -385,7 +409,7 @@ if uploaded_file:
         )
         
         st.markdown("---")
-        st.caption(f"Loaded file: **{uploaded_file.name}**")
+        st.caption(f"Active File: **{uploaded_file.name}**")
 
     working_df = df.copy()
     if search_query:
@@ -466,26 +490,28 @@ if uploaded_file:
         g_col, t_col = st.columns([1.7, 1.3], gap="large")
         with g_col:
             fig, ax1 = plt.subplots(figsize=(9, 4.8))
-            fig.patch.set_facecolor('white')
-            ax1.spines['top'].set_visible(False)
-            ax1.grid(axis='y', linestyle='--', alpha=0.35)
+            style_adaptive_axis(ax1, fig)
             
-            line1 = ax1.plot(class_stats['Category'], class_stats['Traffic_Count'], color='#006B33', marker='o', markersize=7, linewidth=2.8, label='Traffic Count')
-            ax1.set_ylabel('Traffic Count', color='#006B33', fontweight='bold', fontsize=10)
-            ax1.tick_params(axis='x', rotation=20, labelsize=9)
-            ax1.tick_params(axis='y', colors='#006B33')
+            line1 = ax1.plot(class_stats['Category'], class_stats['Traffic_Count'], color='#10b981', marker='o', markersize=7, linewidth=2.8, label='Traffic Count')
+            ax1.set_ylabel('Traffic Count', color='#10b981', fontweight='bold', fontsize=10)
+            ax1.tick_params(axis='x', rotation=20)
+            ax1.tick_params(axis='y', colors='#10b981')
             
             ax2 = ax1.twinx()
+            ax2.patch.set_alpha(0.0)
             ax2.spines['top'].set_visible(False)
+            ax2.spines['left'].set_visible(False)
+            ax2.spines['right'].set_color('#f59e0b')
             line2 = ax2.plot(class_stats['Category'], class_stats['Total_Revenue'], color='#f59e0b', marker='s', markersize=7, linewidth=2.8, label='Revenue (ZMW)')
-            ax2.set_ylabel('Revenue (K)', color='#d97706', fontweight='bold', fontsize=10)
-            ax2.tick_params(axis='y', colors='#d97706')
+            ax2.set_ylabel('Revenue (K)', color='#f59e0b', fontweight='bold', fontsize=10)
+            ax2.tick_params(axis='y', colors='#f59e0b')
             
             lines = line1 + line2
             labels = [l.get_label() for l in lines]
-            ax1.legend(lines, labels, loc='upper right', frameon=True, facecolor='#f8faf9', edgecolor='none')
+            legend = ax1.legend(lines, labels, loc='upper right', frameon=True)
+            legend.get_frame().set_alpha(0.15)
             
-            plt.title('Traffic vs. Revenue by Vehicle Category', fontsize=12, fontweight='bold', color='#1f2937', pad=12)
+            plt.title('Traffic vs. Revenue by Vehicle Category', fontsize=11.5, fontweight='bold', pad=12)
             plt.tight_layout()
             st.pyplot(fig)
             
@@ -510,8 +536,9 @@ if uploaded_file:
             reasons = leakage_df['Audit_Reason'].value_counts()
             if not reasons.empty:
                 fig_pie, ax_pie = plt.subplots(figsize=(6, 4.5))
-                fig_pie.patch.set_facecolor('white')
-                palette = ['#006B33', '#dc2626', '#f59e0b', '#0284c7', '#7c3aed', '#0d9488']
+                fig_pie.patch.set_alpha(0.0)
+                ax_pie.patch.set_alpha(0.0)
+                palette = ['#10b981', '#ef4444', '#f59e0b', '#0ea5e9', '#8b5cf6', '#14b8a6']
                 wedges, texts, autotexts = ax_pie.pie(
                     reasons,
                     labels=reasons.index,
@@ -519,15 +546,15 @@ if uploaded_file:
                     startangle=140,
                     pctdistance=0.78,
                     colors=palette[:len(reasons)],
-                    wedgeprops=dict(width=0.45, edgecolor='white', linewidth=2)
+                    wedgeprops=dict(width=0.45, edgecolor='none')
                 )
                 for text in texts:
                     text.set_fontsize(8.5)
-                    text.set_color('#374151')
+                    text.set_color('#8e9ba8')
                 for autotext in autotexts:
                     autotext.set_fontsize(8)
                     autotext.set_fontweight('bold')
-                    autotext.set_color('#111827')
+                    autotext.set_color('#ffffff')
                 plt.tight_layout()
                 st.pyplot(fig_pie)
             else:
@@ -569,35 +596,38 @@ if uploaded_file:
             ).reindex(range(24), fill_value=0)
 
             fig_h, ax_h = plt.subplots(figsize=(12, 4.8))
-            fig_h.patch.set_facecolor('white')
-            ax_h.spines['top'].set_visible(False)
-            ax_h.grid(axis='y', linestyle='--', alpha=0.35)
+            style_adaptive_axis(ax_h, fig_h)
             
-            ax_h.bar(hourly_stats.index, hourly_stats['Total_Traffic'], color="#82b892", label='Total Traffic', alpha=0.85, width=0.65)
-            ax_h.set_ylabel("Total Traffic Volume", fontweight='bold', color='#374151')
+            ax_h.bar(hourly_stats.index, hourly_stats['Total_Traffic'], color="#10b981", label='Total Traffic', alpha=0.65, width=0.65)
+            ax_h.set_ylabel("Total Traffic Volume", fontweight='bold', color='#10b981')
             ax_h.set_ylim(0, max(hourly_stats['Total_Traffic'].max() * 1.15, 10))
 
             ax2 = ax_h.twinx()
+            ax2.patch.set_alpha(0.0)
             ax2.spines['top'].set_visible(False)
-            ax2.plot(hourly_stats.index, hourly_stats['Flagged_Traffic'], color='#dc2626', marker='o', linewidth=0, label='Flagged Count')
-            ax2.set_ylabel("Flagged Transactions", color='#dc2626', fontweight='bold')
+            ax2.spines['left'].set_visible(False)
+            ax2.spines['right'].set_color('#ef4444')
+            ax2.plot(hourly_stats.index, hourly_stats['Flagged_Traffic'], color='#ef4444', marker='o', linewidth=0, label='Flagged Count')
+            ax2.set_ylabel("Flagged Transactions", color='#ef4444', fontweight='bold')
+            ax2.tick_params(axis='y', colors='#ef4444')
             ax2.set_ylim(0, max(hourly_stats['Flagged_Traffic'].max() * 1.5, 5))
 
             for i, count in enumerate(hourly_stats['Flagged_Traffic']):
                 if count > 0:
-                    ax_h.bar(i, count, color='#dc2626', alpha=0.9, width=0.65) 
+                    ax_h.bar(i, count, color='#ef4444', alpha=0.9, width=0.65) 
                     ax2.annotate(f"🚩 {count}", (i, count), textcoords="offset points", xytext=(0, 6), 
-                                 ha='center', color='#dc2626', fontweight='bold', fontsize=9)
+                                 ha='center', color='#ef4444', fontweight='bold', fontsize=9)
 
             ax_h.set_xticks(range(24))
             ax_h.set_xticklabels([f"{h:02d}:00" for h in range(24)], rotation=45, fontsize=9)
-            ax_h.set_xlabel("Hour of Day (24h)", fontweight='bold', color='#374151')
+            ax_h.set_xlabel("Hour of Day (24h)", fontweight='bold')
             
             lines, labels = ax_h.get_legend_handles_labels()
             lines2, labels2 = ax2.get_legend_handles_labels()
-            ax_h.legend(lines + lines2, labels + labels2, loc='upper left', frameon=True, facecolor='#f8faf9', edgecolor='none')
+            legend = ax_h.legend(lines + lines2, labels + labels2, loc='upper left', frameon=True)
+            legend.get_frame().set_alpha(0.15)
             
-            plt.title("Hourly Operational Risk Profile (Red Bars/Markers = Flagged Transactions)", fontsize=12, fontweight='bold', color='#1f2937', pad=12)
+            plt.title("Hourly Operational Risk Profile (Red Bars/Markers = Flagged Transactions)", fontsize=11.5, fontweight='bold', pad=12)
             plt.tight_layout()
             st.pyplot(fig_h)
         else:
@@ -612,8 +642,8 @@ else:
             </div>
         </div>
         <div class="empty-state">
-            <h3 style="margin-top:0; color:#006B33;">📂 Upload Transaction Data to Begin</h3>
-            <p style="color:#4b5563; max-width:520px; margin: 8px auto 0 auto;">
+            <h3>📂 Upload Transaction Data to Begin</h3>
+            <p>
                 Select an Excel (<code>.xlsx</code>) card collection log in the left sidebar to automatically audit duplicates, class inconsistencies, exempt abuse, and plaza-specific rate anomalies.
             </p>
         </div>
@@ -621,6 +651,6 @@ else:
 
 st.markdown("""
     <div class="footer">
-        Powered by <a href="https://dataamnis.netlify.app/?#" target="_blank" style="color: #006B33; text-decoration: none; font-weight: 700;">DataAmnis</a>
+        Powered by <a href="https://dataamnis.netlify.app/?#" target="_blank" style="color: #10b981; text-decoration: none; font-weight: 700;">DataAmnis</a>
     </div>
 """, unsafe_allow_html=True)
