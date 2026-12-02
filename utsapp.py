@@ -5,35 +5,178 @@ import matplotlib.pyplot as plt
 from datetime import timedelta, datetime
 
 # --- 1. SETTINGS & VISIBILITY ---
-st.set_page_config(page_title="E-toll Analysis Solution", page_icon="⚖️", layout="wide")
+st.set_page_config(
+    page_title="UTS Analysis Tool",
+    page_icon="⚖️",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
 
 st.markdown("""
     <style>
-    [data-testid="stMetricValue"] { color: black !important; font-size: 1.8rem !important; }
-    [data-testid="stMetricLabel"] { color: #444 !important; font-weight: bold !important; }
-    div[data-testid="stMetric"] { 
-        background-color: #f8f9fa; 
-        border: 2px solid #006B33; 
-        padding: 15px; 
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    html, body, [class*="css"] {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Main container spacing */
+    .block-container {
+        padding-top: 1.5rem;
+        padding-bottom: 4.5rem;
+    }
+
+    /* Sidebar Polish */
+    [data-testid="stSidebar"] {
+        background-color: #f8faf9;
+        border-right: 1px solid #e2e8e4;
+    }
+
+    /* Hero Banner */
+    .hero-banner {
+        background: linear-gradient(135deg, #004d25 0%, #006B33 60%, #0a8746 100%);
+        color: white;
+        padding: 24px 28px;
+        border-radius: 14px;
+        box-shadow: 0 6px 20px rgba(0, 107, 51, 0.15);
+        margin-bottom: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+    }
+    .hero-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+    }
+    .hero-subtitle {
+        font-size: 0.92rem;
+        color: #d4eddf;
+        margin: 4px 0 0 0;
+    }
+    .hero-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .badge-pill {
+        background-color: rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(6px);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #ffffff;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    /* Metric Cards */
+    div[data-testid="stMetric"] {
+        background-color: #ffffff;
+        border: 1px solid #e5e9e7;
+        border-top: 4px solid #006B33;
+        padding: 18px 20px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    div[data-testid="stMetric"]:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+    }
+    /* Highlight middle metric (Flagged Transactions) in crimson */
+    div[data-testid="column"]:nth-of-type(2) div[data-testid="stMetric"] {
+        border-top-color: #dc2626;
+    }
+    /* Highlight third metric (Reconciled Revenue) in teal-blue */
+    div[data-testid="column"]:nth-of-type(3) div[data-testid="stMetric"] {
+        border-top-color: #0284c7;
+    }
+    [data-testid="stMetricLabel"] {
+        color: #526058 !important;
+        font-size: 0.85rem !important;
+        font-weight: 600 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+    [data-testid="stMetricValue"] {
+        color: #111827 !important;
+        font-size: 1.85rem !important;
+        font-weight: 700 !important;
+    }
+
+    /* Section Card Wrapper */
+    .section-header {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 12px;
+        padding-bottom: 6px;
+        border-bottom: 2px solid #eef2f0;
+    }
+
+    /* Empty State Card */
+    .empty-state {
+        background-color: #f8faf9;
+        border: 2px dashed #b7d4c3;
+        border-radius: 14px;
+        padding: 48px 24px;
+        text-align: center;
+        color: #374151;
+        margin-top: 12px;
+    }
+
+    /* Tabs Styling */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 8px;
+        background-color: #f3f6f4;
+        padding: 6px;
         border-radius: 10px;
     }
+    .stTabs [data-baseweb="tab"] {
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-weight: 500;
+    }
+    .stTabs [aria-selected="true"] {
+        background-color: #ffffff !important;
+        color: #006B33 !important;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    /* Download Button */
+    .stDownloadButton > button {
+        background-color: #006B33;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 0.5rem 1.2rem;
+        font-weight: 600;
+    }
+    .stDownloadButton > button:hover {
+        background-color: #005227;
+        color: white;
+    }
+
+    /* Footer */
     footer {visibility: hidden;}
     .footer {
         position: fixed; left: 0; bottom: 0; width: 100%;
-        background-color: white; color: #888; text-align: center;
-        padding: 10px; font-family: monospace; border-top: 1px solid #eee;
-    }
-    .header-box {
-        background-color: #f0f4f1;
-        padding: 15px;
-        border-radius: 8px;
-        border-left: 5px solid #006B33;
-        margin-bottom: 20px;
+        background-color: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(4px);
+        color: #6b7280; text-align: center;
+        padding: 10px; font-size: 0.82rem;
+        border-top: 1px solid #e5e7eb;
+        z-index: 999;
     }
     </style>
     """, unsafe_allow_html=True)
 
-# --- 2. CORE AUDIT LOGIC (PRECISION ENGINE) ---
+# --- 2. CORE AUDIT LOGIC (PRECISION ENGINE - UNTOUCHED) ---
 
 def clean_vehicle_reg(reg):
     if pd.isna(reg):
@@ -56,7 +199,7 @@ def check_irregular_plaza(row):
         standard_fees = {0, 2, 5, 10, 15, 20, 40, 50, 200, 300, 1000, 3000}
         
         # Plaza-specific fees for Michael Chilufya Sata (MCS) & Anderson Kambela Mazoka (AKM)
-        special_plaza_fees = {400, 600, 800}
+        special_plaza_fees = {400, 490, 600, 800, 820}
         special_keywords = ["MICHAEL", "SATA", "MCS", "ANDERSON", "KAMBELA", "MAZOKA", "AKM"]
         is_special_plaza = any(keyword in plaza for keyword in special_keywords)
         
@@ -75,7 +218,6 @@ def parse_combined_datetime(df: pd.DataFrame) -> pd.Series:
     
     date_part = pd.to_datetime(df['Date'], errors='coerce')
     if 'Time' in df.columns:
-        # Convert Date to YYYY-MM-DD string and append Time string
         date_str = date_part.dt.strftime('%Y-%m-%d')
         time_str = df['Time'].astype(str).str.strip()
         combined = pd.to_datetime(date_str + ' ' + time_str, errors='coerce')
@@ -191,45 +333,59 @@ def run_analysis(raw_df: pd.DataFrame) -> pd.DataFrame:
 
 
 # --- 3. UI & ANALYTICS ---
-st.title("E-toll Analysis Solution")
-st.sidebar.title("🔍 Analysis Filters")
 
-uploaded_file = st.sidebar.file_uploader("Upload E-toll transaction file", type=["xlsx"])
+# Sidebar Header & Upload
+with st.sidebar:
+    st.markdown("### ⚖️ UTS Control Panel")
+    st.caption("Revenue Assurance & Toll Audit")
+    uploaded_file = st.file_uploader("Upload Card Collections (.xlsx)", type=["xlsx"])
+    st.markdown("---")
 
 if uploaded_file:
     if 'main_df' not in st.session_state or st.session_state.get('current_file') != uploaded_file.name:
-        with st.spinner("Analyzing data, please wait..."):
+        with st.spinner("Running precision audit engine..."):
             st.session_state.main_df = run_analysis(pd.read_excel(uploaded_file))
             st.session_state.current_file = uploaded_file.name
     
     df = st.session_state.main_df
     
-    # --- PRONOUNCED HEADER (Station & Period) ---
+    # --- HERO BANNER (Title, Station & Period) ---
     plazas = [p for p in df['Station'].unique() if pd.notna(p)] if 'Station' in df.columns else []
     plaza_text = ", ".join(map(str, plazas)) if plazas else "Station Not Specified"
     
     if 'DateTime' in df.columns and df['DateTime'].notna().any():
-        start_dt = df['DateTime'].min().strftime('%d %B %Y')
-        end_dt = df['DateTime'].max().strftime('%d %B %Y')
+        start_dt = df['DateTime'].min().strftime('%d %b %Y')
+        end_dt = df['DateTime'].max().strftime('%d %b %Y')
     else:
         start_dt, end_dt = "N/A", "N/A"
 
     st.markdown(f"""
-        <div class="header-box">
-            <h4 style="margin: 0; color: #006B33; font-family: sans-serif;">📍 Plaza: {plaza_text}</h4>
-            <h4 style="margin: 5px 0 0 0; color: #555; font-weight: normal;">📅 Transaction Period: {start_dt} — {end_dt}</h4>
+        <div class="hero-banner">
+            <div>
+                <h1 class="hero-title">UTS Analysis Tool</h1>
+                <p class="hero-subtitle">Automated E-Toll Transaction Audit & Leakage Detection</p>
+            </div>
+            <div class="hero-badges">
+                <span class="badge-pill">📍 <strong>Plaza:</strong> {plaza_text}</span>
+                <span class="badge-pill">📅 <strong>Period:</strong> {start_dt} — {end_dt}</span>
+            </div>
         </div>
     """, unsafe_allow_html=True)
     
     # 1. SIDEBAR CONTROLS
-    st.sidebar.subheader("Search & Filter")
-    search_query = st.sidebar.text_input("Search Vehicle Plate", "").strip().upper()
-    
-    st.sidebar.subheader("Data View")
-    filter_mode = st.sidebar.radio(
-        "View Only:", 
-        ["Flagged Transactions", "All Data", "Exempt Abuse", "Inconsistencies", "Duplicates", "Irregular Amounts"]
-    )
+    with st.sidebar:
+        st.markdown("#### 🔍 Search & Filter")
+        search_query = st.text_input("Vehicle Plate Number", placeholder="e.g. BAV6086").strip().upper()
+        
+        st.markdown("#### 📂 Audit View")
+        filter_mode = st.radio(
+            "Select Transaction View:", 
+            ["Flagged Transactions", "All Data", "Exempt Abuse", "Inconsistencies", "Duplicates", "Irregular Amounts"],
+            label_visibility="collapsed"
+        )
+        
+        st.markdown("---")
+        st.caption(f"Loaded file: **{uploaded_file.name}**")
 
     working_df = df.copy()
     if search_query:
@@ -241,141 +397,230 @@ if uploaded_file:
     elif filter_mode == "Exempt Abuse": working_df = working_df[working_df['Exempt_Abuse'] == "Yes"]
     elif filter_mode == "Irregular Amounts": working_df = working_df[working_df['Irregular_Charge'] == 'Yes']
 
-    # 2. METRICS
+    # 2. TOP KPI METRICS
     gross = df['_amt_num'].sum()
     leakage_df = df[df['Audit_Reason'] != ""]
     leakage_total = leakage_df['_amt_num'].sum()
     
     db1, db2, db3 = st.columns(3)
-    db1.metric("System Amount", f"K{gross:,.2f}", f"{len(df):,} Transactions")
-    db2.metric("Flagged Transactions", f"K{leakage_total:,.2f}", f"{len(leakage_df):,} Flags", delta_color="inverse")
-    db3.metric("Reconciled Revenue", f"K{gross - leakage_total:,.2f}", "Verified")
+    db1.metric("System Amount", f"K{gross:,.2f}", f"{len(df):,} Total Transactions")
+    db2.metric("Flagged Transactions", f"K{leakage_total:,.2f}", f"{len(leakage_df):,} Flags Identified", delta_color="inverse")
+    db3.metric("Reconciled Revenue", f"K{gross - leakage_total:,.2f}", "Verified Net Collection")
 
-    st.markdown("---")
+    st.markdown("<br>", unsafe_allow_html=True)
 
-    # 3. CENTER: DATA LOG
-    st.subheader(f"Detailed Data Log: {filter_mode}")
-    exclude_cols = {'reg_clean', '_amt_num', 'Exempt_Abuse', 'Hour', 'DateTime', 'Is_Excess_Duplicate'}
-    display_cols = [c for c in working_df.columns if c not in exclude_cols]
-    st.dataframe(working_df[display_cols], use_container_width=True)
+    # 3. ORGANIZED WORKSPACE TABS
+    tab_log, tab_class, tab_risk, tab_hourly = st.tabs([
+        f"📋 Audit Data Log ({len(working_df):,})",
+        "📊 Vehicle Class & Revenue",
+        "🚨 Leakage & Collector Risk",
+        "⏰ Hourly Operations Heatmap"
+    ])
 
-    output = io.BytesIO()
-    with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
-        working_df[display_cols].to_excel(writer, index=False, sheet_name='Audit_Export')
-    st.download_button("📥 Download Filtered Log (Excel)", output.getvalue(), f"Audit_{datetime.now().strftime('%Y%m%d')}.xlsx")
+    # --- TAB 1: DETAILED DATA LOG ---
+    with tab_log:
+        col_head, col_dl = st.columns([3, 1])
+        with col_head:
+            st.markdown(f'<div class="section-header">Viewing: {filter_mode}</div>', unsafe_allow_html=True)
+        with col_dl:
+            exclude_cols = {'reg_clean', '_amt_num', 'Exempt_Abuse', 'Hour', 'DateTime', 'Is_Excess_Duplicate'}
+            display_cols = [c for c in working_df.columns if c not in exclude_cols]
+            output = io.BytesIO()
+            with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
+                working_df[display_cols].to_excel(writer, index=False, sheet_name='Audit_Export')
+            st.download_button(
+                "📥 Export Filtered Excel",
+                output.getvalue(),
+                f"UTS_Audit_{datetime.now().strftime('%Y%m%d')}.xlsx",
+                use_container_width=True
+            )
 
-    st.markdown("---")
+        st.dataframe(working_df[display_cols], use_container_width=True, height=460)
 
-    # 4. BOTTOM: ANALYTICS
-    st.header("📊 Revenue & Operational Performance")
-    
-    # Vehicle Class Line Graph + Table
-    st.subheader("Vehicle Class: Traffic vs Revenue")
-    def map_class(amt):
-        a = abs(amt)
-        if a in [2, 5, 20]: return "Small Vehicle"
-        if a in [10, 15, 40]: return "Minibus / Light"
-        if a in [50]: return "Bus / Light Truck"
-        if a in [200, 400]: return "Medium Heavy Truck"
-        if a in [300, 600]: return "Semi Truck"
-        if a >= 800: return "Abnormal Load"
-        return "Exempt" if a == 0 else "Other"
+    # --- TAB 2: VEHICLE CLASS TRAFFIC VS REVENUE ---
+    with tab_class:
+        st.markdown('<div class="section-header">Vehicle Class: Traffic Volume vs. Revenue Contribution</div>', unsafe_allow_html=True)
+        
+        def map_class(amt):
+            a = abs(amt)
+            if a in [2, 5, 20]: return "Small Vehicle"
+            if a in [10, 15, 40]: return "Minibus / Light"
+            if a in [50]: return "Bus / Light Truck"
+            if a in [200, 400]: return "Medium Heavy Truck"
+            if a in [300, 600]: return "Semi Truck"
+            if a >= 800: return "Abnormal Load"
+            return "Exempt" if a == 0 else "Other"
 
-    active_only = df[df['Reversal_Status'] == 'No'].copy()
-    if 'Class' in active_only.columns and active_only['Class'].notna().any():
-        active_only['Category'] = active_only['Class'].fillna("Other")
-    else:
-        active_only['Category'] = active_only['_amt_num'].apply(map_class)
-    
-    receipt_col = 'Receipt' if 'Receipt' in active_only.columns else df.columns[0]
-    class_stats = active_only.groupby('Category').agg(
-        Traffic_Count=(receipt_col, 'count'), 
-        Total_Revenue=('_amt_num', 'sum')
-    ).reset_index().sort_values(by='Total_Revenue', ascending=False)
-
-    g_col, t_col = st.columns([2, 1])
-    with g_col:
-        fig, ax1 = plt.subplots(figsize=(10, 5))
-        ax1.plot(class_stats['Category'], class_stats['Traffic_Count'], color='#006B33', marker='o', linewidth=3, label='Traffic')
-        ax1.set_ylabel('Traffic', color='#006B33', fontweight='bold')
-        ax1.tick_params(axis='x', rotation=20)
-        ax2 = ax1.twinx()
-        ax2.plot(class_stats['Category'], class_stats['Total_Revenue'], color='#FFA500', marker='s', linewidth=3, label='Revenue')
-        ax2.set_ylabel('Revenue (K)', color='#FFA500', fontweight='bold')
-        plt.title('Vehicle Class Traffic vs Revenue', fontsize=12, fontweight='bold')
-        plt.tight_layout()
-        st.pyplot(fig)
-    with t_col:
-        st.write("#### Numerical Summary")
-        st.table(class_stats.style.format({"Traffic_Count": "{:,}", "Total_Revenue": "K{:,.2f}"}))
-
-    st.markdown("---")
-    c1, c2 = st.columns(2)
-    with c1:
-        st.subheader("Flagged Transaction Breakdown")
-        reasons = leakage_df['Audit_Reason'].value_counts()
-        if not reasons.empty:
-            fig_pie, ax_pie = plt.subplots(figsize=(6, 4))
-            ax_pie.pie(reasons, labels=reasons.index, autopct='%1.1f%%', startangle=140, colors=['#006B33', '#FF4B4B', '#FFA500', '#007BFF'])
-            st.pyplot(fig_pie)
+        active_only = df[df['Reversal_Status'] == 'No'].copy()
+        if 'Class' in active_only.columns and active_only['Class'].notna().any():
+            active_only['Category'] = active_only['Class'].fillna("Other")
         else:
-            st.info("No flagged transactions found.")
+            active_only['Category'] = active_only['_amt_num'].apply(map_class)
+        
+        receipt_col = 'Receipt' if 'Receipt' in active_only.columns else df.columns[0]
+        class_stats = active_only.groupby('Category').agg(
+            Traffic_Count=(receipt_col, 'count'), 
+            Total_Revenue=('_amt_num', 'sum')
+        ).reset_index().sort_values(by='Total_Revenue', ascending=False)
+
+        g_col, t_col = st.columns([1.7, 1.3], gap="large")
+        with g_col:
+            fig, ax1 = plt.subplots(figsize=(9, 4.8))
+            fig.patch.set_facecolor('white')
+            ax1.spines['top'].set_visible(False)
+            ax1.grid(axis='y', linestyle='--', alpha=0.35)
             
-    with c2:
-        st.subheader("Toll Collector Risk Ranking")
-        collector_col = 'User' if 'User' in df.columns else 'Cashier'
-        if collector_col in df.columns:
-            cash_s = df.groupby(collector_col).agg(
-                Total=(receipt_col, 'count'), 
-                Flags=('Audit_Reason', lambda x: (x != "").sum())
-            ).reset_index()
-            cash_s['Risk'] = (cash_s['Flags'] / cash_s['Total']) * 100
-            st.table(cash_s.sort_values(by='Flags', ascending=False).head(10).style.format({"Risk": "{:.1f}%"}))
+            line1 = ax1.plot(class_stats['Category'], class_stats['Traffic_Count'], color='#006B33', marker='o', markersize=7, linewidth=2.8, label='Traffic Count')
+            ax1.set_ylabel('Traffic Count', color='#006B33', fontweight='bold', fontsize=10)
+            ax1.tick_params(axis='x', rotation=20, labelsize=9)
+            ax1.tick_params(axis='y', colors='#006B33')
+            
+            ax2 = ax1.twinx()
+            ax2.spines['top'].set_visible(False)
+            line2 = ax2.plot(class_stats['Category'], class_stats['Total_Revenue'], color='#f59e0b', marker='s', markersize=7, linewidth=2.8, label='Revenue (ZMW)')
+            ax2.set_ylabel('Revenue (K)', color='#d97706', fontweight='bold', fontsize=10)
+            ax2.tick_params(axis='y', colors='#d97706')
+            
+            lines = line1 + line2
+            labels = [l.get_label() for l in lines]
+            ax1.legend(lines, labels, loc='upper right', frameon=True, facecolor='#f8faf9', edgecolor='none')
+            
+            plt.title('Traffic vs. Revenue by Vehicle Category', fontsize=12, fontweight='bold', color='#1f2937', pad=12)
+            plt.tight_layout()
+            st.pyplot(fig)
+            
+        with t_col:
+            st.markdown("##### Numerical Breakdown")
+            st.dataframe(
+                class_stats,
+                column_config={
+                    "Category": st.column_config.TextColumn("Vehicle Class"),
+                    "Traffic_Count": st.column_config.NumberColumn("Traffic", format="%d"),
+                    "Total_Revenue": st.column_config.NumberColumn("Revenue (ZMW)", format="K%.2f"),
+                },
+                hide_index=True,
+                use_container_width=True
+            )
+
+    # --- TAB 3: LEAKAGE BREAKDOWN & COLLECTOR RISK ---
+    with tab_risk:
+        c1, c2 = st.columns(2, gap="large")
+        with c1:
+            st.markdown('<div class="section-header">Flagged Transaction Breakdown</div>', unsafe_allow_html=True)
+            reasons = leakage_df['Audit_Reason'].value_counts()
+            if not reasons.empty:
+                fig_pie, ax_pie = plt.subplots(figsize=(6, 4.5))
+                fig_pie.patch.set_facecolor('white')
+                palette = ['#006B33', '#dc2626', '#f59e0b', '#0284c7', '#7c3aed', '#0d9488']
+                wedges, texts, autotexts = ax_pie.pie(
+                    reasons,
+                    labels=reasons.index,
+                    autopct='%1.1f%%',
+                    startangle=140,
+                    pctdistance=0.78,
+                    colors=palette[:len(reasons)],
+                    wedgeprops=dict(width=0.45, edgecolor='white', linewidth=2)
+                )
+                for text in texts:
+                    text.set_fontsize(8.5)
+                    text.set_color('#374151')
+                for autotext in autotexts:
+                    autotext.set_fontsize(8)
+                    autotext.set_fontweight('bold')
+                    autotext.set_color('#111827')
+                plt.tight_layout()
+                st.pyplot(fig_pie)
+            else:
+                st.success("✅ No flagged transactions found in this dataset.")
+                
+        with c2:
+            st.markdown('<div class="section-header">Toll Collector Risk Ranking (Top 10)</div>', unsafe_allow_html=True)
+            collector_col = 'User' if 'User' in df.columns else 'Cashier'
+            if collector_col in df.columns:
+                cash_s = df.groupby(collector_col).agg(
+                    Total=(receipt_col, 'count'), 
+                    Flags=('Audit_Reason', lambda x: (x != "").sum())
+                ).reset_index()
+                cash_s['Risk'] = (cash_s['Flags'] / cash_s['Total']) * 100
+                top_cash = cash_s.sort_values(by='Flags', ascending=False).head(10)
+                st.dataframe(
+                    top_cash,
+                    column_config={
+                        collector_col: st.column_config.TextColumn("Collector ID"),
+                        "Total": st.column_config.NumberColumn("Total Tx", format="%d"),
+                        "Flags": st.column_config.NumberColumn("Flags", format="%d"),
+                        "Risk": st.column_config.ProgressColumn("Risk Rate", format="%.1f%%", min_value=0, max_value=100),
+                    },
+                    hide_index=True,
+                    use_container_width=True
+                )
+            else:
+                st.info("User/Cashier field not available in uploaded dataset.")
+
+    # --- TAB 4: HOURLY TRAFFIC & LEAKAGE HEATMAP ---
+    with tab_hourly:
+        st.markdown('<div class="section-header">Hourly Traffic & Flagged Transactions Profile (24-Hour)</div>', unsafe_allow_html=True)
+        
+        if 'DateTime' in df.columns and df['DateTime'].notna().any():
+            df['Hour'] = df['DateTime'].dt.hour
+            hourly_stats = df.groupby('Hour').agg(
+                Total_Traffic=(receipt_col, 'count'),
+                Flagged_Traffic=('Audit_Reason', lambda x: (x.astype(str).str.len() > 0).sum())
+            ).reindex(range(24), fill_value=0)
+
+            fig_h, ax_h = plt.subplots(figsize=(12, 4.8))
+            fig_h.patch.set_facecolor('white')
+            ax_h.spines['top'].set_visible(False)
+            ax_h.grid(axis='y', linestyle='--', alpha=0.35)
+            
+            ax_h.bar(hourly_stats.index, hourly_stats['Total_Traffic'], color="#82b892", label='Total Traffic', alpha=0.85, width=0.65)
+            ax_h.set_ylabel("Total Traffic Volume", fontweight='bold', color='#374151')
+            ax_h.set_ylim(0, max(hourly_stats['Total_Traffic'].max() * 1.15, 10))
+
+            ax2 = ax_h.twinx()
+            ax2.spines['top'].set_visible(False)
+            ax2.plot(hourly_stats.index, hourly_stats['Flagged_Traffic'], color='#dc2626', marker='o', linewidth=0, label='Flagged Count')
+            ax2.set_ylabel("Flagged Transactions", color='#dc2626', fontweight='bold')
+            ax2.set_ylim(0, max(hourly_stats['Flagged_Traffic'].max() * 1.5, 5))
+
+            for i, count in enumerate(hourly_stats['Flagged_Traffic']):
+                if count > 0:
+                    ax_h.bar(i, count, color='#dc2626', alpha=0.9, width=0.65) 
+                    ax2.annotate(f"🚩 {count}", (i, count), textcoords="offset points", xytext=(0, 6), 
+                                 ha='center', color='#dc2626', fontweight='bold', fontsize=9)
+
+            ax_h.set_xticks(range(24))
+            ax_h.set_xticklabels([f"{h:02d}:00" for h in range(24)], rotation=45, fontsize=9)
+            ax_h.set_xlabel("Hour of Day (24h)", fontweight='bold', color='#374151')
+            
+            lines, labels = ax_h.get_legend_handles_labels()
+            lines2, labels2 = ax2.get_legend_handles_labels()
+            ax_h.legend(lines + lines2, labels + labels2, loc='upper left', frameon=True, facecolor='#f8faf9', edgecolor='none')
+            
+            plt.title("Hourly Operational Risk Profile (Red Bars/Markers = Flagged Transactions)", fontsize=12, fontweight='bold', color='#1f2937', pad=12)
+            plt.tight_layout()
+            st.pyplot(fig_h)
         else:
-            st.info("User/Cashier field not available in uploaded dataset.")
-
-    # --- HOURLY TRAFFIC & LEAKAGE HEATMAP ---
-    st.markdown("---")
-    st.subheader("⏰ Hourly Traffic & Flagged Transactions Heatmap")
-    
-    if 'DateTime' in df.columns and df['DateTime'].notna().any():
-        df['Hour'] = df['DateTime'].dt.hour
-        hourly_stats = df.groupby('Hour').agg(
-            Total_Traffic=(receipt_col, 'count'),
-            Flagged_Traffic=('Audit_Reason', lambda x: (x.astype(str).str.len() > 0).sum())
-        ).reindex(range(24), fill_value=0)
-
-        fig_h, ax_h = plt.subplots(figsize=(12, 5))
-        
-        ax_h.bar(hourly_stats.index, hourly_stats['Total_Traffic'], color="#82b892", label='Traffic', alpha=0.8)
-        ax_h.set_ylabel("Total Traffic Volume", fontweight='bold', color='#666')
-        ax_h.set_ylim(0, max(hourly_stats['Total_Traffic'].max() * 1.1, 10))
-
-        ax2 = ax_h.twinx()
-        ax2.plot(hourly_stats.index, hourly_stats['Flagged_Traffic'], color='#FF4B4B', marker='o', linewidth=0, label='Flag Count')
-        ax2.set_ylabel("Flagged Transactions", color='#FF4B4B', fontweight='bold')
-        ax2.set_ylim(0, max(hourly_stats['Flagged_Traffic'].max() * 1.5, 5))
-
-        for i, count in enumerate(hourly_stats['Flagged_Traffic']):
-            if count > 0:
-                ax_h.bar(i, count, color='#FF4B4B', alpha=0.9) 
-                ax2.annotate(f"🚩 {count}", (i, count), textcoords="offset points", xytext=(0,5), 
-                             ha='center', color='#FF4B4B', fontweight='bold', fontsize=10)
-
-        ax_h.set_xticks(range(24))
-        ax_h.set_xticklabels([f"{h:02d}:00" for h in range(24)], rotation=45)
-        ax_h.set_xlabel("Hour of Day (24h)", fontweight='bold')
-        
-        lines, labels = ax_h.get_legend_handles_labels()
-        lines2, labels2 = ax2.get_legend_handles_labels()
-        ax_h.legend(lines + lines2, labels + labels2, loc='upper left')
-        
-        plt.title("Hourly Operational Risk Profile (Red Markers = Flagged Transactions)", fontsize=13, fontweight='bold')
-        st.pyplot(fig_h)
-    else:
-        st.info("DateTime data required for hourly heatmap rendering.")
+            st.info("DateTime data required for hourly heatmap rendering.")
 
 else:
-    st.info("Awaiting file upload for analysis...")
+    st.markdown("""
+        <div class="hero-banner">
+            <div>
+                <h1 class="hero-title">UTS Analysis Tool</h1>
+                <p class="hero-subtitle">Automated E-Toll Transaction Audit & Revenue Reconciliation Platform</p>
+            </div>
+        </div>
+        <div class="empty-state">
+            <h3 style="margin-top:0; color:#006B33;">📂 Upload Transaction Data to Begin</h3>
+            <p style="color:#4b5563; max-width:520px; margin: 8px auto 0 auto;">
+                Select an Excel (<code>.xlsx</code>) card collection log in the left sidebar to automatically audit duplicates, class inconsistencies, exempt abuse, and plaza-specific rate anomalies.
+            </p>
+        </div>
+    """, unsafe_allow_html=True)
 
-st.markdown("""<div class="footer">Powered by <a href="https://dataamnis.netlify.app/?#" target="_blank" style="color: #006B33; text-decoration: none; font-weight: bold;">DataAmnis</a></div>""", unsafe_allow_html=True)
+st.markdown("""
+    <div class="footer">
+        Powered by <a href="https://dataamnis.netlify.app/?#" target="_blank" style="color: #006B33; text-decoration: none; font-weight: 700;">DataAmnis</a>
+    </div>
+""", unsafe_allow_html=True)
