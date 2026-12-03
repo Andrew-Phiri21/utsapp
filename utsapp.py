@@ -361,13 +361,13 @@ def style_adaptive_axis(ax, fig):
 # --- 4. UI & ANALYTICS ---
 with st.sidebar:
     st.markdown("### ⚖️ UTS Control Panel")
-    st.caption("Revenue Assurance & Toll Audit")
+    st.caption("Filter Options and Menu")
     uploaded_file = st.file_uploader("Upload Card Collections (.xlsx)", type=["xlsx"])
     st.markdown("---")
 
 if uploaded_file:
     if 'main_df' not in st.session_state or st.session_state.get('current_file') != uploaded_file.name:
-        with st.spinner("Running precision audit engine..."):
+        with st.spinner("Analyzing Data, Please wait..."):
             st.session_state.main_df = run_analysis(pd.read_excel(uploaded_file))
             st.session_state.current_file = uploaded_file.name
     
@@ -387,7 +387,7 @@ if uploaded_file:
         <div class="hero-banner">
             <div>
                 <h1 class="hero-title">UTS Analysis Tool</h1>
-                <p class="hero-subtitle">Automated E-Toll Transaction Audit & Leakage Detection</p>
+                <p class="hero-subtitle">Automated Card Transaction Analysis</p>
             </div>
             <div class="hero-badges">
                 <span class="badge-pill">📍 <strong>Plaza:</strong> {plaza_text}</span>
@@ -399,9 +399,9 @@ if uploaded_file:
     # 1. SIDEBAR CONTROLS
     with st.sidebar:
         st.markdown("#### 🔍 Search & Filter")
-        search_query = st.text_input("Vehicle Plate Number", placeholder="e.g. BAV6086").strip().upper()
+        search_query = st.text_input("Vehicle Plate Number", placeholder="e.g. ABC1234").strip().upper()
         
-        st.markdown("#### 📂 Audit View")
+        st.markdown("#### 📂 View")
         filter_mode = st.radio(
             "Select Transaction View:", 
             ["Flagged Transactions", "All Data", "Exempt Abuse", "Inconsistencies", "Duplicates", "Irregular Amounts"],
@@ -435,7 +435,7 @@ if uploaded_file:
 
     # 3. ORGANIZED WORKSPACE TABS
     tab_log, tab_class, tab_risk, tab_hourly = st.tabs([
-        f"📋 Audit Data Log ({len(working_df):,})",
+        f"📋 Analyzed Data Findings ({len(working_df):,})",
         "📊 Vehicle Class & Revenue",
         "🚨 Leakage & Collector Risk",
         "⏰ Hourly Operations Heatmap"
@@ -638,11 +638,11 @@ else:
         <div class="hero-banner">
             <div>
                 <h1 class="hero-title">UTS Analysis Tool</h1>
-                <p class="hero-subtitle">Automated E-Toll Transaction Audit & Revenue Reconciliation Platform</p>
+                <p class="hero-subtitle">Automated Card Transaction Audit & Revenue Analysis Tool</p>
             </div>
         </div>
         <div class="empty-state">
-            <h3>📂 Upload Transaction Data to Begin</h3>
+            <h3>📂 Upload Card Collections Repot to Begin</h3>
             <p>
                 Select an Excel (<code>.xlsx</code>) card collection log in the left sidebar to automatically audit duplicates, class inconsistencies, exempt abuse, and plaza-specific rate anomalies.
             </p>
