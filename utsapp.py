@@ -642,7 +642,7 @@ else:
             </div>
         </div>
         <div class="empty-state">
-            <h3>📂 Upload Card Collections Repot to Begin</h3>
+            <h3>📂 Upload Card Collections Report to Begin</h3>
             <p>
                 Select an Excel (<code>.xlsx</code>) card collection log in the left sidebar to automatically audit duplicates, class inconsistencies, exempt abuse, and plaza-specific rate anomalies.
             </p>
