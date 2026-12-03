@@ -25,6 +25,21 @@ st.markdown("""
         padding-bottom: 4.5rem;
     }
 
+    /* Prominent, Theme-Adaptive Spinner */
+    [data-testid="stSpinner"] {
+        background-color: var(--secondary-background-color);
+        border: 1.5px solid #10b981;
+        border-radius: 12px;
+        padding: 22px 28px;
+        margin: 16px 0;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+    [data-testid="stSpinner"] > div {
+        color: var(--text-color) !important;
+        font-size: 1.05rem !important;
+        font-weight: 600 !important;
+    }
+
     /* Hero Banner - Deep Emerald works cleanly in both Light & Dark modes */
     .hero-banner {
         background: linear-gradient(135deg, #064e3b 0%, #047857 65%, #059669 100%);
@@ -367,9 +382,21 @@ with st.sidebar:
 
 if uploaded_file:
     if 'main_df' not in st.session_state or st.session_state.get('current_file') != uploaded_file.name:
-        with st.spinner("Analyzing Data, Please wait..."):
-            st.session_state.main_df = run_analysis(pd.read_excel(uploaded_file))
-            st.session_state.current_file = uploaded_file.name
+        st.markdown("""
+            <div class="hero-banner">
+                <div>
+                    <h1 class="hero-title">UTS Analysis Tool</h1>
+                    <p class="hero-subtitle">Automated Card Transaction Audit & Revenue Analysis Tool</p>
+                </div>
+            </div>
+        """, unsafe_allow_html=True)
+        status_placeholder = st.empty()
+        with status_placeholder.container():
+            with st.spinner("⏳ Analyzing Data, Please wait..."):
+                st.session_state.main_df = run_analysis(pd.read_excel(uploaded_file))
+                st.session_state.current_file = uploaded_file.name
+        status_placeholder.empty()
+        st.rerun()
     
     df = st.session_state.main_df
     
